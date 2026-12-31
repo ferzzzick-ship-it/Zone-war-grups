@@ -29,11 +29,11 @@ anchor='        setupToolbar()'
 assert anchor in s
 s=s.replace(anchor,anchor+"""
         androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES)
-        binding.nightAll.setOnClickListener {
+        binding.nightAll?.setOnClickListener {
             if (!TgWsProxyService.isRunning.value) binding.tgWsToggleButton.performClick()
             if (appStatus.first != AppStatus.Running) binding.statusButtonCard.performClick()
         }
-        binding.nightGpt.setOnClickListener {
+        binding.nightGpt?.setOnClickListener {
             lifecycleScope.launch(Dispatchers.IO) {
                 val result = runCatching {
                     val c = java.net.URL("https://chatgpt.com/").openConnection() as java.net.HttpURLConnection

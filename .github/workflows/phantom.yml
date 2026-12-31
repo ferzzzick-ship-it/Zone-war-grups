@@ -1,0 +1,44 @@
+name: NIGHT Connect Phantom
+on:
+  push:
+    paths:
+      - 'phantom/**'
+      - '.github/workflows/phantom.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: EwenLoy/ByeByeDPI-x-tg
+          submodules: recursive
+          path: upstream
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Apply Phantom changes
+        working-directory: upstream
+        run: python3 ../phantom/brand.py
+      - name: Compile and test
+        working-directory: upstream
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug testDebugUnitTest lintDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NIGHT-Connect-Phantom
+          path: upstream/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Phantom-corresponding-source
+          path: |
+            upstream/
+            !upstream/.git
+            !upstream/.gradle
+            !upstream/**/build

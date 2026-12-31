@@ -18,9 +18,10 @@ s=p.read_text()
 anchor='    <include layout="@layout/app_toolbar" />'
 assert anchor in s
 s=s.replace(anchor,anchor+"""
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:padding="12dp" android:text="PHANTOM • YouTube / Telegram / ChatGPT" android:textColor="#42F5D1" android:background="#101522" android:textStyle="bold" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:padding="12dp" android:text="PHANTOM 1.2 • YouTube / Telegram / ChatGPT / Instagram" android:textColor="#42F5D1" android:background="#101522" android:textStyle="bold" />
     <Button android:id="@+id/night_all" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Подключить всё" />
     <Button android:id="@+id/night_gpt" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ChatGPT — проверить доступ" />
+    <Button android:id="@+id/night_instagram" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Instagram — проверить доступ" />
 """)
 p.write_text(s)
 p=base/"java/io/github/romanvht/byedpi/activities/MainActivity.kt"
@@ -52,5 +53,30 @@ s=s.replace(anchor,anchor+"""
                 }
             }
         }
+        binding.nightInstagram?.setOnClickListener {
+            lifecycleScope.launch(Dispatchers.IO) {
+                val result = runCatching {
+                    val c = java.net.URL("https://www.instagram.com/").openConnection() as java.net.HttpURLConnection
+                    try {
+                        c.connectTimeout = 10000
+                        c.readTimeout = 10000
+                        "HTTP " + c.responseCode
+                    } finally { c.disconnect() }
+                }.getOrElse { "Нет ответа: " + it.javaClass.simpleName }
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    AlertDialog.Builder(this@MainActivity).setTitle("Диагностика Instagram")
+                        .setMessage(result + "\\nОтвет сервера не гарантирует доступ к аккаунту.")
+                        .setPositiveButton("Открыть") { _, _ ->
+                            runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.instagram.com/"))) }
+                        }.setNegativeButton(android.R.string.cancel, null).show()
+                }
+            }
+        }
 """)
 p.write_text(s)
+
+gradle=Path("app/build.gradle.kts")
+s=gradle.read_text()
+s=re.sub(r'versionCode\s*=\s*\d+', 'versionCode = 33', s)
+s=re.sub(r'versionName\s*=\s*"[^"]+"', 'versionName = "1.2-Phantom"', s)
+gradle.write_text(s)

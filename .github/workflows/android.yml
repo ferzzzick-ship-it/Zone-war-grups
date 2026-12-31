@@ -1,0 +1,28 @@
+name: Android baseline
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: EwenLoy/ByeByeDPI-x-tg
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build and test upstream baseline
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug testDebugUnitTest lintDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: upstream-baseline-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
